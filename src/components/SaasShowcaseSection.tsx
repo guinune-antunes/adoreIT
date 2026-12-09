@@ -1,26 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart3, CheckCircle2, Plus, RefreshCw, Repeat, TrendingUp, Wallet } from 'lucide-react';
-
-interface SaasTransaction {
-  id: number;
-  title: string;
-  category: string;
-  type: 'receita' | 'assinatura' | 'despesa';
-  amount: number;
-  status: string;
-  created_at: string;
-}
-
-interface SaasOverview {
-  metrics: {
-    faturamento: number;
-    mrr: number;
-    despesas: number;
-    saldoLiquido: number;
-    totalLancamentos: number;
-  };
-  transactions: SaasTransaction[];
-}
+import { createSaasTransaction, getSaasOverview, type SaasOverview } from '../lib/apiClient';
 
 const formatBRL = (value: number) =>
   value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -30,10 +10,7 @@ export const SaasShowcaseSection: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const loadData = async () => {
-    const res = await fetch('/api/saas/overview');
-    if (res.ok) {
-      setData((await res.json()) as SaasOverview);
-    }
+    setData(await getSaasOverview());
   };
 
   useEffect(() => {
@@ -48,24 +25,18 @@ export const SaasShowcaseSection: React.FC = () => {
           ? {
               title: `Nova Assinatura SaaS #${Math.floor(Math.random() * 900 + 100)}`,
               category: 'SaaS Recorrente',
-              type: 'assinatura',
+              type: 'assinatura' as const,
               amount: 297,
             }
           : {
               title: `Venda Rápida PDV #${Math.floor(Math.random() * 9000 + 1000)}`,
               category: 'Vendas',
-              type: 'receita',
+              type: 'receita' as const,
               amount: Math.floor(Math.random() * 450 + 180),
             };
 
-      const res = await fetch('/api/saas/transactions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        await loadData();
-      }
+      await createSaasTransaction(payload);
+      await loadData();
     } finally {
       setSubmitting(false);
     }

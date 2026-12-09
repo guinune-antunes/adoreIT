@@ -6,6 +6,7 @@ import { TechLabSection } from './components/TechLabSection';
 import { SaasShowcaseSection } from './components/SaasShowcaseSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { subscribeTelemetry } from './lib/apiClient';
 
 export function App() {
   const [telemetry, setTelemetry] = useState<TelemetryData | null>(null);
@@ -14,30 +15,13 @@ export function App() {
   const [selectedFront, setSelectedFront] = useState<FrontKey>('sistemas');
 
   useEffect(() => {
-    const es = new EventSource('/api/telemetry/stream');
-
-    es.onopen = () => {
-      setIsConnected(true);
-    };
-
-    es.addEventListener('telemetry', (event) => {
-      try {
-        const parsed = JSON.parse((event as MessageEvent).data) as TelemetryData;
+    return subscribeTelemetry(
+      (parsed) => {
         setTelemetry(parsed);
-        setIsConnected(true);
         setHistory((prev) => [parsed, ...prev].slice(0, 10));
-      } catch {
-        // Ignore malformed frame
-      }
-    });
-
-    es.onerror = () => {
-      setIsConnected(false);
-    };
-
-    return () => {
-      es.close();
-    };
+      },
+      setIsConnected
+    );
   }, []);
 
   return (

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Send, Sparkles } from 'lucide-react';
+import { submitLead } from '../lib/apiClient';
 
 export const ContactSection: React.FC = () => {
   const [name, setName] = useState('');
@@ -16,14 +17,9 @@ export const ContactSection: React.FC = () => {
     setStatus({ type: 'loading' });
 
     try {
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, company, front, message }),
-      });
-      const data = await res.json();
+      const data = await submitLead({ name, email, company, front, message });
 
-      if (!res.ok) {
+      if (!data.ok) {
         setStatus({ type: 'error', text: data.error || 'Erro ao enviar solicitação.' });
         return;
       }

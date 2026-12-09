@@ -2,16 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Activity, Cpu, Database, Server, Sparkles, Terminal } from 'lucide-react';
 import type { TelemetryData } from './HeroSection';
 import type { FrontKey } from './FourFrontsSection';
-
-interface BlueprintResponse {
-  title: string;
-  frontend: string[];
-  backend: string[];
-  infra: string[];
-  aiAndData: string[];
-  deliveryModel: string;
-  computeMs: number;
-}
+import { recommendArchitecture, type BlueprintResponse } from '../lib/apiClient';
 
 interface TechLabSectionProps {
   telemetry: TelemetryData | null;
@@ -43,15 +34,8 @@ export const TechLabSection: React.FC<TechLabSectionProps> = ({
   ) => {
     setLoading(true);
     try {
-      const res = await fetch('/api/architecture/recommend', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceType: svc, scale: sc, priority: prio }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as BlueprintResponse;
-        setBlueprint(data);
-      }
+      const data = await recommendArchitecture({ serviceType: svc, scale: sc, priority: prio });
+      setBlueprint(data);
     } finally {
       setLoading(false);
     }
